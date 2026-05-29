@@ -19,9 +19,8 @@ def create_flag(data: FlagCreate) -> Flag:
     return store.create(data)
 
 
-@app.delete("/flags/{key}", status_code=204)
-def delete_flag(key: str) -> Response:
+@app.delete("/flags/{key}", status_code=204, response_class=Response)
+def delete_flag(key: str) -> None:
     if store.get(key) is None:
         raise HTTPException(status_code=404, detail="flag not found")
     store.soft_delete(key)
-    return Response(status_code=204)
