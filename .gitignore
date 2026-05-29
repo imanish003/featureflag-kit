@@ -1,0 +1,13 @@
+# Node / pnpm
+node_modules/
+webapp/dist/
+# Python / uv
+backend/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Env & secrets
+.env
+*.local
+# Claude Code personal overrides (must NOT be shared)
+.claude/settings.local.json
