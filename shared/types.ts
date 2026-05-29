@@ -1,8 +1,8 @@
 export interface Flag {
   key: string;
   enabled: boolean;
-  createdAt: string;
-  deletedAt: string | null;
+  created_at: string;
+  deleted_at: string | null;
 }
 
 export interface FlagCreate {
