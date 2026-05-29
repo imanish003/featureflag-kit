@@ -12,6 +12,7 @@ export function FlagToggle({ flagKey, enabled, onToggle }: FlagToggleProps) {
         role="switch"
         type="checkbox"
         checked={enabled}
+        aria-checked={enabled}
         onChange={(e) => onToggle(e.target.checked)}
       />
     </label>
