@@ -1,0 +1,43 @@
+name: Claude PR Review
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+      - name: Run review
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          git diff origin/${{ github.base_ref }}...HEAD > /tmp/pr.diff
+          claude -p "Review the diff in /tmp/pr.diff against our CLAUDE.md conventions. \
+            Report only correctness, security, and convention violations — skip style nits. \
+            On re-runs, report only new or still-unaddressed issues." \
+            --output-format json \
+            --json-schema .claude/review-schema.json \
+            > findings.json
+      - name: Post findings as PR comments
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          jq -c '.findings[]' findings.json | while read -r f; do
+            file=$(echo "$f" | jq -r .file)
+            line=$(echo "$f" | jq -r .line)
+            sev=$(echo "$f" | jq -r .severity)
+            issue=$(echo "$f" | jq -r .issue)
+            gh pr comment ${{ github.event.pull_request.number }} \
+              --body "**[$sev]** \`$file:$line\` — $issue"
+          done
