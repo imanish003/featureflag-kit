@@ -13,7 +13,7 @@ class FlagCreate(BaseModel):
     @field_validator("key")
     @classmethod
     def key_is_kebab(cls, v: str) -> str:
-        if not _KEBAB.match(v):
+        if not _KEBAB.fullmatch(v):
             raise ValueError("key must be lowercase-kebab-case")
         return v
 
