@@ -1,4 +1,3 @@
-import pytest
 from app.store import FlagStore
 from app.models import FlagCreate
 

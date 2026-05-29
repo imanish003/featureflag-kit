@@ -30,6 +30,4 @@ class FlagStore:
     def soft_delete(self, key: str) -> None:
         flag = self._flags.get(key)
         if flag is not None:
-            self._flags[key] = flag.model_copy(
-                update={"deleted_at": datetime.now(timezone.utc)}
-            )
+            self._flags[key] = flag.model_copy(update={"deleted_at": datetime.now(timezone.utc)})

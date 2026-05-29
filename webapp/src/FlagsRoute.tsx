@@ -7,7 +7,9 @@ export function FlagsRoute() {
   const [flags, setFlags] = useState<Flag[]>([]);
 
   useEffect(() => {
-    listFlags().then(setFlags).catch(() => setFlags([]));
+    listFlags()
+      .then(setFlags)
+      .catch(() => setFlags([]));
   }, []);
 
   return (

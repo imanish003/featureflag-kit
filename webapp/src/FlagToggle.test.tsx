@@ -9,7 +9,9 @@ test("renders flag key and reflects enabled state", () => {
 
 test("calls onToggle with the next value when clicked", () => {
   const onToggle = vi.fn();
-  render(<FlagToggle flagKey="search-v2" enabled={false} onToggle={onToggle} />);
+  render(
+    <FlagToggle flagKey="search-v2" enabled={false} onToggle={onToggle} />,
+  );
   expect(screen.getByRole("switch")).not.toBeChecked();
   fireEvent.click(screen.getByRole("switch"));
   expect(onToggle).toHaveBeenCalledWith(true);
