@@ -1,0 +1,26 @@
+# Contributing — how we use Claude Code
+
+## Setup
+
+1. `cp .env.example .env` and set `GITHUB_TOKEN`.
+2. `cd backend && uv sync` · `cd webapp && pnpm install`.
+3. `make test` should pass.
+
+## When to use plan mode vs direct execution
+
+- **Direct execution:** single-file, clear scope (e.g. add one validation check).
+- **Plan mode:** multi-file changes, migrations, or anything with multiple valid designs.
+
+## The Claude Code config layer
+
+- **CLAUDE.md hierarchy:** root (universal) + per-area (`backend|webapp|shared/CLAUDE.md`).
+- **Rules** (`.claude/rules/`): cross-cutting conventions for tests and generated files.
+- **Permissions** (`.claude/settings.json`): safe commands are pre-approved; `git push` is denied.
+- **Hooks:** edits auto-format; edits to generated files are blocked. Run `/sync-client` instead.
+- **Commands:** `/review`, `/pr-desc`, `/scaffold-flag <key>`, `/sync-client`.
+- **Skill:** `flag-audit` (read-only flag staleness report).
+- **MCP:** see `docs/mcp.md`.
+
+## Before pushing
+
+`make check && make test`, then `/review` on your diff.
