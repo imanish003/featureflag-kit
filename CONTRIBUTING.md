@@ -18,7 +18,9 @@ named-`.localhost` workflow (see README). Portless is never required for `make c
 ## The Claude Code config layer
 
 - **CLAUDE.md hierarchy:** root (universal) + per-area (`backend|webapp|shared/CLAUDE.md`).
-- **Rules** (`.claude/rules/`): cross-cutting conventions for tests and generated files.
+- **Rules** (`.claude/rules/`): path-scoped conventions loaded when a matching file is open —
+  React, TypeScript, accessibility, performance, frontend testing, Python/FastAPI, clean code,
+  comments, security, scope discipline, plus tests and generated files.
 - **Permissions** (`.claude/settings.json`): safe commands are pre-approved; `git push` is denied.
 - **Hooks:** edits auto-format; edits to generated files are blocked. Run `/sync-client` instead.
 - **Commands:** `/review`, `/pr-desc`, `/scaffold-flag <key>`, `/sync-client`.
