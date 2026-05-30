@@ -23,6 +23,21 @@ def test_delete_flag_removes_from_list():
     assert all(f["key"] != "temp" for f in r.json())
 
 
+def test_patch_flag_toggles_enabled():
+    client.post("/flags", json={"key": "toggle-me", "enabled": False})
+    r = client.patch("/flags/toggle-me", json={"enabled": True})
+    assert r.status_code == 200
+    assert r.json()["enabled"] is True
+
+    r = client.get("/flags")
+    assert any(f["key"] == "toggle-me" and f["enabled"] is True for f in r.json())
+
+
+def test_patch_missing_flag_returns_404():
+    r = client.patch("/flags/nonexistent-key", json={"enabled": True})
+    assert r.status_code == 404
+
+
 def test_create_duplicate_flag_returns_409():
     client.post("/flags", json={"key": "dup-flag", "enabled": False})
     r = client.post("/flags", json={"key": "dup-flag", "enabled": True})

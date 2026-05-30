@@ -3,7 +3,7 @@ import os
 from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.models import Flag, FlagCreate
+from app.models import Flag, FlagCreate, FlagUpdate
 from app.store import FlagStore
 
 app = FastAPI(title="featureflag-kit")
@@ -32,6 +32,14 @@ def create_flag(data: FlagCreate) -> Flag:
     if store.get(data.key) is not None:
         raise HTTPException(status_code=409, detail="flag already exists")
     return store.create(data)
+
+
+@app.patch("/flags/{key}", response_model=Flag)
+def update_flag(key: str, data: FlagUpdate) -> Flag:
+    updated = store.update(key, data.enabled)
+    if updated is None:
+        raise HTTPException(status_code=404, detail="flag not found")
+    return updated
 
 
 @app.delete("/flags/{key}", status_code=204, response_class=Response)

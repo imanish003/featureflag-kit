@@ -1,3 +1,6 @@
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
+
 interface FlagToggleProps {
   flagKey: string;
   enabled: boolean;
@@ -5,16 +8,18 @@ interface FlagToggleProps {
 }
 
 export function FlagToggle({ flagKey, enabled, onToggle }: FlagToggleProps) {
+  const id = `flag-${flagKey}`;
   return (
-    <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
-      <span>{flagKey}</span>
-      <input
-        role="switch"
-        type="checkbox"
+    <div className="flex items-center gap-3">
+      <Switch
+        id={id}
         checked={enabled}
-        aria-checked={enabled}
-        onChange={(e) => onToggle(e.target.checked)}
+        onCheckedChange={onToggle}
+        aria-label={`Toggle ${flagKey}`}
       />
-    </label>
+      <Label htmlFor={id} className="font-mono">
+        {flagKey}
+      </Label>
+    </div>
   );
 }

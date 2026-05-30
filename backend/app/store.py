@@ -27,6 +27,14 @@ class FlagStore:
     def list(self) -> list[Flag]:
         return [f for f in self._flags.values() if f.deleted_at is None]
 
+    def update(self, key: str, enabled: bool) -> Flag | None:
+        flag = self.get(key)
+        if flag is None:
+            return None
+        updated = flag.model_copy(update={"enabled": enabled})
+        self._flags[key] = updated
+        return updated
+
     def soft_delete(self, key: str) -> None:
         flag = self._flags.get(key)
         if flag is not None:

@@ -18,6 +18,10 @@ class FlagCreate(BaseModel):
         return v
 
 
+class FlagUpdate(BaseModel):
+    enabled: bool
+
+
 class Flag(BaseModel):
     key: str
     enabled: bool
