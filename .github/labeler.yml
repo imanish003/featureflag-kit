@@ -1,0 +1,20 @@
+# Path-based PR labels (consumed by .github/workflows/labeler.yml via actions/labeler).
+backend:
+  - changed-files:
+      - any-glob-to-any-file: "backend/**"
+
+webapp:
+  - changed-files:
+      - any-glob-to-any-file: "webapp/**"
+
+shared:
+  - changed-files:
+      - any-glob-to-any-file: "shared/**"
+
+docs:
+  - changed-files:
+      - any-glob-to-any-file: ["docs/**", "**/*.md", "**/*.mdx"]
+
+claude-config:
+  - changed-files:
+      - any-glob-to-any-file: [".claude/**", ".github/**", ".mcp.json"]
