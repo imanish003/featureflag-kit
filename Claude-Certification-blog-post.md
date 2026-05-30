@@ -48,6 +48,9 @@ Skim this in the last 10 minutes. Everything below is expanded later.
 | **Batch API** | **50% cheaper, up to 24h, no SLA, no multi-turn tools**, correlate via **`custom_id`**. Good for overnight; **never** for blocking pre-merge checks. |
 | **Context** | Beware **progressive summarization** (loses numbers/dates) and **lost-in-the-middle**. **Trim verbose tool outputs**; keep a **"case facts" block**; use **`/compact`** and **scratchpad files**. |
 | **Escalation** | Escalate on **explicit human request, policy gaps, or no progress**. **Sentiment & self-reported confidence are unreliable** proxies for complexity. |
+| **Context commands** | **`/compact`** summarizes & **keeps** the thread; **`/clear`** **drops** it and starts fresh (use when tool results are stale); **`--resume <session-id>`** reopens a prior session. *(See Part 5.)* |
+| **`CLAUDE.local.md`** | **Personal, gitignored** project-tier memory — distinct from user-tier `~/.claude/CLAUDE.md`. Team conventions go in the **committed** root `CLAUDE.md`. |
+| **Agent SDK** | **`query({ prompt, options:{ allowedTools } })`** runs the **same agent loop as the CLI** from TS/Python; drive on `stop_reason`. Package: **`@anthropic-ai/claude-agent-sdk`** (the CLI `@anthropic-ai/claude-code` isn't importable). |
 
 > 🔎 **Where this repo lands:** it's the deliverable for **Exercise 2 (Configure Claude Code for a Team Workflow)** — see [EXERCISE-NOTES.md](EXERCISE-NOTES.md). It **fully covers Domain 3**, plus the Claude-Code-flavored slices of Domains 1, 2, 4. The pure **Agent SDK** and **Claude API** material (Domains 1, 4, parts of 5) is *taught here* but *not built here* — that's Exercises 1, 3, 4.
 
@@ -395,7 +398,7 @@ claude -p "Review the diff... Report only correctness, security, and convention
   > findings.json
 ```
 
-📂 [.github/workflows/claude-review.yml](.github/workflows/claude-review.yml) · schema: [.claude/review-schema.json](.claude/review-schema.json).
+📂 [.github/workflows/claude-review.yml](.github/workflows/claude-review.yml.disabled) · schema: [.claude/review-schema.json](.claude/review-schema.json).
 
 > 💡 Four exam facts in one file: **`-p` runs non-interactively** (no hanging on stdin — the `CLAUDE_HEADLESS` env var and a `--batch` flag are *distractors*); **`--output-format json` + `--json-schema`** make findings machine-parseable; the prompt sets **explicit criteria to cut false positives** (Domain 4.1); and **"report only new issues on re-run"** avoids duplicate comments. CI is also an **independent review instance** — more effective than asking the *generating* session to review itself.
 
@@ -485,7 +488,7 @@ flowchart TD
 - **1.2 / 1.3 Coordinator–subagent:** **hub-and-spoke** — the coordinator owns all routing, error handling, and aggregation. **Subagents have isolated context**, so pass findings **explicitly in the prompt**. Spawn via the **`Task` tool** (coordinator's **`allowedTools` must include `"Task"`**); fire **parallel subagents by emitting multiple `Task` calls in one response**. Beware **too-narrow decomposition** (the exam's "creative industries" question — the coordinator only generated *visual-arts* subtasks, so music/film/writing were missed; **the coordinator is the root cause, not the subagents**). The repo's [improve-codebase-architecture](.claude/skills/improve-codebase-architecture/INTERFACE-DESIGN.md) skill *documents* this fan-out pattern (spawn 3+ parallel agents with distinct briefs, then synthesize) — note its prose says "Agent tool"; **in Claude Code the underlying spawn mechanism is the `Task` tool** (that's the exam-correct term).
 - **1.4 Enforcement & handoff:** programmatic **prerequisite gates** (block a downstream tool until a prereq completes) + **structured handoff summaries** (customer ID, root cause, recommended action) for humans who lack the transcript. The repo's [handoff](.claude/skills/handoff/SKILL.md) skill is the session-to-session analog.
 - **1.6 Task decomposition:** **prompt chaining (fixed pipeline)** for predictable multi-aspect reviews vs **dynamic decomposition** for open-ended investigation. Split big reviews into **per-file passes + a cross-file integration pass** to avoid attention dilution.
-- **1.7 Session state:** **`--resume <name>`** to continue a named session; **`fork_session`** to branch from a shared baseline and explore divergent approaches; **start fresh with a structured summary** when prior tool results are stale rather than resuming with rot.
+- **1.7 Session state:** **`--resume <session-id>`** (or **`--continue`** for the latest) to continue a prior session; **`fork_session`** to branch from a shared baseline and explore divergent approaches; **start fresh with a structured summary** when prior tool results are stale rather than resuming with rot.
 
 ---
 
@@ -611,6 +614,115 @@ Concrete drills you can actually run in this repo:
 
 ---
 
+## Part 5 — "Building with the Claude API" course: a rapid cheatsheet
+
+This distills a hands-on course (mostly **Claude Code**, a little **Agent SDK**). The exam guide is **v0.1 (Feb 2025)**, so several of these post-date it. Each row is tagged: **✅ = reinforces an exam topic** (expands Part 2/3) · **🆕 = newer Claude Code feature / general operator knowledge, likely _not_ on the v0.1 exam**. Learn the 🆕 ones to be fast; lean on the ✅ ones for the test.
+
+### 5.1 — Context & memory
+
+| Item | What to know | Tag |
+|---|---|---|
+| **`/init`** | Scans the repo and bootstraps a `CLAUDE.md` you then trim by hand. This repo's hand-tuned [CLAUDE.md](CLAUDE.md) is what a matured `/init` output looks like. | 🆕 |
+| **`CLAUDE.local.md`** | **Personal, gitignored** project-tier memory — sits beside the shared root `CLAUDE.md`; distinct from the **user tier** `~/.claude/CLAUDE.md`. | ✅ 3.1 · 🆕 (this file) |
+| **`@path` mentions** | Type **`@auth`** in a prompt to pull a file's contents into context on demand. In `CLAUDE.md`, **`@AGENTS.md`** on the first line imports another tool's instructions (this repo instead `@import`s [coding-standards.md](.claude/standards/coding-standards.md)). | ✅ 3.1 |
+| **Less is more** | **Too much irrelevant context degrades performance** — `@`-scope to the files that matter rather than dumping the whole repo. | ✅ 5.1 |
+
+Memory surfaces, side by side (the 3.1 diagram, plus the new `CLAUDE.local.md`):
+
+```text
+~/.claude/CLAUDE.md     # USER tier — personal, all projects, not in git
+CLAUDE.md (repo root)   # PROJECT tier — shared via git  (@import standards)
+CLAUDE.local.md         # PROJECT tier but PERSONAL — gitignored 🆕
+backend/CLAUDE.md       # DIRECTORY tier
+.claude/rules/*.md      # path-scoped (paths: glob), orthogonal to the tiers
+```
+
+### 5.2 — Driving Claude / thinking  (mostly 🆕)
+
+| Item | What to know | Tag |
+|---|---|---|
+| **`/effort`** | `low..max` sets reasoning depth; **`ultrathink`** in a prompt bumps a single turn; **Ctrl+O** reveals the reasoning. More effort = more tokens/latency. | 🆕 |
+| **Screenshots** | **Ctrl+V** pastes an image — paste a broken-UI shot instead of describing it. | 🆕 |
+| **Escape** | **Esc** interrupts mid-action to steer without restarting; the fix-a-repeated-mistake combo is **Esc → `/memory` (add a rule) → continue**. | 🆕 |
+| **Plan keystrokes** | **Shift+Tab Shift+Tab** (or `/plan`) enters plan mode; **Ctrl+G** opens the plan in your editor before approving. | ✅ 3.4 · 🆕 (keystrokes) |
+| **Plan vs Effort** | **Plan mode = breadth** (explore codebase, multi-file); **higher effort = depth** (hard logic, algorithms, debugging). Combine for both — both cost tokens. | ✅ 3.4 |
+
+> **Exam honesty:** the **plan-vs-direct _decision_** is exam material (Domain 3.4, Part 2). `/effort`, `ultrathink`, screenshots, `/rewind`, and the keystrokes are **not** in the v0.1 guide.
+
+### 5.3 — Context-control commands
+
+| Item | What to know | Tag |
+|---|---|---|
+| **`/compact`** | **Summarizes** the conversation, **keeping the thread** — use when you still need continuity (Domain 5.1/5.4). | ✅ 5.1/5.4 |
+| **`/clear`** | **Drops** the conversation, fresh start — use when prior tool results are **stale/rotten** (the 1.7 "start fresh with a structured summary" advice). | ✅ 1.7 · 🆕 (command) |
+| **`/rewind` (Esc Esc)** | Roll back to an earlier checkpoint — prune a debugging detour while keeping the useful context. | 🆕 |
+| **`--resume <session-id>`** | Reopen a prior session (**by id, not a name**; `--continue` reopens the latest). | ✅ 1.7 |
+
+```mermaid
+flowchart TD
+  Q{Context full or messy?} -->|need continuity| CMP["/compact — summarize, keep thread"]
+  Q -->|prior results stale| CLR["/clear — drop, start fresh"]
+  Q -->|want an OLD session back| RES["--resume &lt;session-id&gt;"]
+```
+
+### 5.4 — Hooks deep-dive  (✅ Domain 1.5)
+
+Part 2's 1.5 covers `PreToolUse`/`PostToolUse`, exit codes (**0 allow / 2 block**), and deterministic-vs-prompt. The course adds:
+
+| Other event | Fires when | Typical use | Tag |
+|---|---|---|---|
+| `Notification` | Claude sends a notification | desktop ping / route to Slack | 🆕 |
+| `Stop` / `SubagentStop` | a turn / a `Task` subagent ends | final gate / aggregate output | 🆕 |
+| `PreCompact` | before `/compact` runs | persist a "case-facts" block before summary loss (ties to 5.1) | 🆕 |
+| `UserPromptSubmit` | user submits a prompt | inject context / block a prompt | 🆕 |
+| `SessionStart` / `SessionEnd` | session boundaries | load env / write a session log | 🆕 |
+
+- **Stdin is JSON, and its shape varies by event + tool** — always parse with `jq`, never assume fields. [block-generated.sh](.claude/hooks/block-generated.sh) reads `.tool_input.file_path`; a `UserPromptSubmit` hook gets a different shape. **Debug trick:** point a throwaway hook at `jq . > /tmp/hook.json` to capture the exact input before writing real logic. *(🆕)*
+- **Settings tiers:** global `~/.claude/settings.json` · project [.claude/settings.json](.claude/settings.json) (shared via git) · `.claude/settings.local.json` (personal, gitignored — see [settings.local.example.json](.claude/settings.local.example.json)). *(✅ 3.3½)*
+- **`$CLAUDE_PROJECT_DIR` vs `$PWD` gotcha:** hook command paths must resolve from the **project dir**, not the process CWD. This repo does it right — [settings.json](.claude/settings.json) wires `$CLAUDE_PROJECT_DIR/.claude/hooks/…`. (The course's `$PWD`-placeholder + an `init` script that rewrites it is the older shareable-path workaround.) *(✅ 1.5)*
+- **`/hooks`** opens an interactive editor for hook config. *(🆕)*
+- **`.env` protection:** a `PreToolUse` Read-blocker is the course's example, **but a `permissions.deny` rule like `Read(**/.env)` is the uniform fix** (applies across all tools) — which is why this repo uses **deny rules** (see 3.3½) and *not* a redundant hook. *(✅ 1.5/3.3½)*
+- **Type-check feedback (now shipped here):** [.claude/hooks/typecheck.sh](.claude/hooks/typecheck.sh) runs `tsc --noEmit` (webapp) / `ruff check` (backend) after each edit and feeds errors back — **advisory (exit 0)**; flip to `exit 2` for a hard gate. Especially valuable now that CI is disabled. *(✅ 1.5)*
+- **Second-instance review:** the course's "query-duplication" hook spawns a **separate Claude instance via the Agent SDK to review** an edit and catch duplicates — the hook form of **independent multi-instance review**. *(✅ 4.6)*
+
+### 5.5 — MCP in Claude Code
+
+Domain 2.4 already covers `.mcp.json` vs `~/.claude.json`, `${ENV}` expansion, `/mcp`, and resources. The deltas:
+
+| Item | What to know | Tag |
+|---|---|---|
+| **`claude mcp add`** | `claude mcp add <name> -- <cmd>` registers a server from the CLI (user scope; `--scope project` writes [.mcp.json](.mcp.json)). | 🆕 |
+| **`mcp__server`** | Approve a **whole server** (interactive) — e.g. `mcp__github` in [settings.local.example.json](.claude/settings.local.example.json). | ✅ 2.4 |
+| **`mcp__server__tool`** | Approve a **single tool** — the form **GitHub Actions `allowed_tools` must list explicitly** (CI has no interactive prompt). | ✅ 2.4 → 5.6 |
+
+### 5.6 — GitHub integration
+
+| Item | What to know | Tag |
+|---|---|---|
+| **`/install-github-app`** | One-time flow: installs the Claude GitHub App + sets the `CLAUDE_CODE_OAUTH_TOKEN` secret. | 🆕 |
+| **`@claude` mention** | Mention **`@claude`** in an issue/PR/review → the action runs Claude on that event. This repo's [claude.yml](.github/workflows/claude.yml.disabled). | 🆕 |
+| **Auto PR review** | A `pull_request` workflow reviews every PR headlessly — this repo's [claude-review.yml](.github/workflows/claude-review.yml.disabled): the **same `-p` / `--output-format json` / `--json-schema`** story as Domain 3.6. | ✅ 3.6 |
+| **`allowed_tools` · `custom_instructions` · `mcp_config`** | In the action: gate tools (incl. `mcp__server__tool`), inject repo guidance (CI's CLAUDE.md analog), and point at MCP servers. | 🆕 / ✅ 2.4 |
+
+*(Both workflows ship as `*.yml.disabled` in this study repo so they don't fire — links use the active names.)*
+
+### 5.7 — Agent SDK  (the heaviest domain, in code)
+
+The exam tests the **agentic loop, subagents, `Task`, `allowedTools`, `fork_session`** (Domain 1, **27%**). The SDK is how you run that loop from your own code:
+
+| Item | What to know | Tag |
+|---|---|---|
+| **Entry point** | **`query({ prompt, options: { allowedTools } })`** (TS) / `query(...)` (Python) — the **same agent loop as the CLI**. | ✅ 1.1 · 🆕 (API) |
+| **`allowedTools`** | Same gate as a subagent's tool list — include **`"Task"`** to let it spawn subagents (Domain 1.2/1.3). | ✅ 1.2/1.7 |
+| **Streaming JSON** | The SDK streams structured events (the programmatic `--output-format json`); the run ends on a `result` message — i.e. `stop_reason: "end_turn"`. | ✅ 1.1/3.6 |
+| **Package** | **`@anthropic-ai/claude-agent-sdk`** is importable; **`@anthropic-ai/claude-code`** is the CLI and is **not**. | 🆕 |
+
+This repo now ships a runnable demo: **[examples/flag-agent/](examples/flag-agent/)** — a read-only flag audit with `allowedTools: ["Read","Grep","Glob"]`, the SDK analog of the [flag-audit](.claude/skills/flag-audit/SKILL.md) skill. It's the same loop as the **1.1 agentic-loop diagram**, just driven from code.
+
+> **Exam honesty:** the **loop, `allowedTools`, `Task`, `fork_session` are core Domain 1**. The **`query()` signature is 🆕 implementation detail** — know the loop, recognize the API.
+
+---
+
 ## How to use this repo before the exam
 
 1. **Open [EXERCISE-NOTES.md](EXERCISE-NOTES.md)** — it's the artifact→domain map and the plan-vs-direct drills, distilled.
@@ -618,7 +730,7 @@ Concrete drills you can actually run in this repo:
 3. **Try to edit [shared/client/index.gen.ts](shared/client/index.gen.ts)** and watch the **PreToolUse hook block you**.
 4. **Run [`/scaffold-flag`](.claude/commands/scaffold-flag.md) with no argument** and watch it **prompt for the key** — a prompt-body instruction (`argument-hint` only supplies the UI hint; it doesn't enforce).
 5. **Invoke the [flag-audit](.claude/skills/flag-audit/SKILL.md) skill** and confirm it runs **forked + read-only**.
-6. **Open a PR** and let [claude-review.yml](.github/workflows/claude-review.yml) post `--json-schema` findings.
+6. **Open a PR** and let [claude-review.yml](.github/workflows/claude-review.yml.disabled) post `--json-schema` findings.
 
 **The throughline:** feature flags gave me a small, realistic, full-stack codebase. The certification is about everything I wrapped *around* that codebase — the **CLAUDE.md hierarchy, path-scoped rules, commands, skills, hooks, MCP, and CI** that turn an ordinary repo into a governed, agent-ready team workflow. Learn the feature-flag domain in an afternoon; spend the rest of your prep on the **config layer** — that's what gets certified.
 
