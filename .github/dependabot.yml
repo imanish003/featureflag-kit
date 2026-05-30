@@ -1,0 +1,27 @@
+version: 2
+updates:
+  # Frontend (pnpm uses the npm ecosystem)
+  - package-ecosystem: npm
+    directory: /webapp
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      webapp-minor-patch:
+        update-types: [minor, patch]
+
+  # Backend (uv / pyproject.toml)
+  - package-ecosystem: uv
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      backend-minor-patch:
+        update-types: [minor, patch]
+
+  # GitHub Actions used by .github/workflows
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
