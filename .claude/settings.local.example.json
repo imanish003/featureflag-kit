@@ -1,6 +1,9 @@
 {
   "//": "Copy to settings.local.json (gitignored) for personal overrides.",
   "permissions": {
-    "allow": ["Bash(gh pr view:*)"]
+    "allow": [
+      "Bash(gh pr view:*)",
+      "mcp__github"
+    ]
   }
 }
