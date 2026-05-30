@@ -1,0 +1,10 @@
+# Dependencies & build output
+node_modules/
+webapp/dist/
+
+# Generated — never hand-format (regenerate via /sync-client)
+shared/client/
+
+# Lockfiles
+pnpm-lock.yaml
+uv.lock

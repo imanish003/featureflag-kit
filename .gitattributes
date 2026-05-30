@@ -1,0 +1,9 @@
+# Normalize line endings to LF on checkout/commit
+* text=auto eol=lf
+
+# Shell scripts must stay LF
+*.sh text eol=lf
+
+# Mark the generated client as generated so diffs/PRs collapse it
+shared/client/** linguist-generated
+*.gen.ts linguist-generated
