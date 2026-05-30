@@ -343,13 +343,16 @@ paths: ["**/*.gen.ts", "shared/client/**/*"]
 `.claude/settings.json` is the other half of team config: it **pre-approves safe, high-frequency commands** (so Claude doesn't prompt for each one) and **denies the dangerous ones**.
 
 ```jsonc
-// .claude/settings.json (permissions)
-"allow": ["Bash(make:*)", "Bash(pnpm:*)", "Bash(uv:*)",
-          "Bash(git status)", "Bash(git diff:*)", "Bash(git add:*)", "Bash(git commit:*)" /* …*/],
-"deny":  ["Bash(git push:*)", "Bash(rm -rf:*)"]   // never auto-push, never recursive-delete
+// .claude/settings.json (permissions) — abridged
+"allow": ["Bash(make:*)", "Bash(pnpm:*)", "Bash(uv:*)", "Bash(git status)",
+          "Bash(git diff:*)", "Bash(git add:*)", "Bash(git commit:*)",
+          "Read(./build/**)", "Read(./dist/**)"],          // only safe cmds + build artifacts
+"deny":  ["Bash(git push:*)", "Bash(rm -rf:*)",            // never auto-push / recursive-delete
+          "Read(./**/.env)", "Read(./**/.env.*)", "Read(./secrets/**)",
+          "Read(./**/*.key)", "Read(./**/*.pem)", "Read(./**/credentials.json)"]  // never read secrets
 ```
 
-> 🐛 **Spot-the-anti-pattern (great exam reps):** this repo's `allow` list *also* contains `Read(./.env)`, `Read(./secrets/**)`, `Read(./**/*.key)`, `Read(./**/*.pem)`, `Read(./**/credentials.json)` — i.e. it **pre-approves reading secrets**, which flatly contradicts [.claude/rules/security.md](.claude/rules/security.md). **Secret paths belong in `deny`, not `allow`.** The exam-correct mental model: **allow only safe/high-frequency commands; deny anything destructive or secret-exposing.** Treat it as a bug to fix in [.claude/settings.json](.claude/settings.json).
+> 💡 **The exam-correct pattern (and what this repo does):** **allow only safe, high-frequency commands; deny anything destructive or secret-exposing.** Secret reads (`.env` anywhere, `secrets/**`, `*.key`, `*.pem`, `credentials.json`) live in **`deny`** — putting them in `allow` would *pre-approve reading secrets*, the tempting anti-pattern that contradicts [.claude/rules/security.md](.claude/rules/security.md). Only build artifacts (`build/**`, `dist/**`) are pre-approved **reads**. See [.claude/settings.json](.claude/settings.json).
 
 #### 3.4 — Plan mode vs direct execution
 
@@ -641,7 +644,7 @@ backend/CLAUDE.md       # DIRECTORY tier
 
 | Item | What to know | Tag |
 |---|---|---|
-| **`/effort`** | `low..max` sets reasoning depth; **`ultrathink`** in a prompt bumps a single turn; **Ctrl+O** reveals the reasoning. More effort = more tokens/latency. | 🆕 |
+| **`/effort`** | Sets reasoning depth across a few discrete levels (e.g. `low..max` in current builds); **`ultrathink`** in a prompt bumps a single turn; **Ctrl+O** expands the transcript/reasoning view. More effort = more tokens/latency. | 🆕 |
 | **Screenshots** | **Ctrl+V** pastes an image — paste a broken-UI shot instead of describing it. | 🆕 |
 | **Escape** | **Esc** interrupts mid-action to steer without restarting; the fix-a-repeated-mistake combo is **Esc → `/memory` (add a rule) → continue**. | 🆕 |
 | **Plan keystrokes** | **Shift+Tab Shift+Tab** (or `/plan`) enters plan mode; **Ctrl+G** opens the plan in your editor before approving. | ✅ 3.4 · 🆕 (keystrokes) |
@@ -655,7 +658,7 @@ backend/CLAUDE.md       # DIRECTORY tier
 |---|---|---|
 | **`/compact`** | **Summarizes** the conversation, **keeping the thread** — use when you still need continuity (Domain 5.1/5.4). | ✅ 5.1/5.4 |
 | **`/clear`** | **Drops** the conversation, fresh start — use when prior tool results are **stale/rotten** (the 1.7 "start fresh with a structured summary" advice). | ✅ 1.7 · 🆕 (command) |
-| **`/rewind` (Esc Esc)** | Roll back to an earlier checkpoint — prune a debugging detour while keeping the useful context. | 🆕 |
+| **`/rewind`** (or double-Esc) | Roll back to an earlier checkpoint — prune a debugging detour while keeping the useful context. (Double-Esc is the interactive binding.) | 🆕 |
 | **`--resume <session-id>`** | Reopen a prior session (**by id, not a name**; `--continue` reopens the latest). | ✅ 1.7 |
 
 ```mermaid
@@ -693,7 +696,7 @@ Domain 2.4 already covers `.mcp.json` vs `~/.claude.json`, `${ENV}` expansion, `
 |---|---|---|
 | **`claude mcp add`** | `claude mcp add <name> -- <cmd>` registers a server from the CLI (user scope; `--scope project` writes [.mcp.json](.mcp.json)). | 🆕 |
 | **`mcp__server`** | Approve a **whole server** (interactive) — e.g. `mcp__github` in [settings.local.example.json](.claude/settings.local.example.json). | ✅ 2.4 |
-| **`mcp__server__tool`** | Approve a **single tool** — the form **GitHub Actions `allowed_tools` must list explicitly** (CI has no interactive prompt). | ✅ 2.4 → 5.6 |
+| **`mcp__server__tool`** | Approve a **single tool** — the form **GitHub Actions `allowed_tools`** (snake_case action input, distinct from the SDK's `allowedTools`) **must list explicitly** (CI has no interactive prompt). | ✅ 2.4 → 5.6 |
 
 ### 5.6 — GitHub integration
 
@@ -714,7 +717,7 @@ The exam tests the **agentic loop, subagents, `Task`, `allowedTools`, `fork_sess
 |---|---|---|
 | **Entry point** | **`query({ prompt, options: { allowedTools } })`** (TS) / `query(...)` (Python) — the **same agent loop as the CLI**. | ✅ 1.1 · 🆕 (API) |
 | **`allowedTools`** | Same gate as a subagent's tool list — include **`"Task"`** to let it spawn subagents (Domain 1.2/1.3). | ✅ 1.2/1.7 |
-| **Streaming JSON** | The SDK streams structured events (the programmatic `--output-format json`); the run ends on a `result` message — i.e. `stop_reason: "end_turn"`. | ✅ 1.1/3.6 |
+| **Streaming JSON** | The SDK streams structured events (the programmatic `--output-format json`); the run ends on a terminal `result` message — the SDK analog of the loop stopping (subtype `success` ≈ `stop_reason: "end_turn"`). | ✅ 1.1/3.6 |
 | **Package** | **`@anthropic-ai/claude-agent-sdk`** is importable; **`@anthropic-ai/claude-code`** is the CLI and is **not**. | 🆕 |
 
 This repo now ships a runnable demo: **[examples/flag-agent/](examples/flag-agent/)** — a read-only flag audit with `allowedTools: ["Read","Grep","Glob"]`, the SDK analog of the [flag-audit](.claude/skills/flag-audit/SKILL.md) skill. It's the same loop as the **1.1 agentic-loop diagram**, just driven from code.
