@@ -8,12 +8,14 @@ file=$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty')
 case "$file" in
   *shared/client/*|*.gen.ts) exit 0 ;;  # generated files — skip
   *.ts|*.tsx)
-    # tsc --noEmit is whole-project (no reliable single-file mode); skip silently if pnpm is absent.
+    # tsc --noEmit is whole-project (no reliable single-file mode); skip silently if absent.
+    [ -d "$CLAUDE_PROJECT_DIR/webapp" ] || exit 0
     out=$(cd "$CLAUDE_PROJECT_DIR/webapp" && command -v pnpm >/dev/null && pnpm exec tsc --noEmit 2>&1); rc=$?
     [ "$rc" -ne 0 ] && [ -n "$out" ] && printf 'tsc --noEmit (webapp) — fix before continuing:\n%s\n' "$out" >&2
     ;;
   *.py)
     # ruff is fast and file-scoped (mypy is intentionally not wired — see .claude/rules).
+    [ -d "$CLAUDE_PROJECT_DIR/backend" ] || exit 0
     out=$(cd "$CLAUDE_PROJECT_DIR/backend" && command -v uv >/dev/null && uv run ruff check "$file" 2>&1); rc=$?
     [ "$rc" -ne 0 ] && [ -n "$out" ] && printf 'ruff check (backend):\n%s\n' "$out" >&2
     ;;

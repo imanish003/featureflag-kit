@@ -11,5 +11,7 @@ __pycache__/
 *.local
 # Claude Code personal overrides (must NOT be shared)
 .claude/settings.local.json
+# Personal project memory — `*.local` does NOT match this (it ends in .md), so list it explicitly
+CLAUDE.local.md
 # Superpowers brainstorm scratch (mockups, session state)
 .superpowers/
