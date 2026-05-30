@@ -1,0 +1,11 @@
+# Code owners — GitHub auto-requests review from the owner(s) of changed paths.
+# Today it's a single maintainer; expand with real usernames or @org/teams as the team grows.
+
+*            @imanish003
+
+# Per-area owners (swap to teams later, e.g. @org/backend)
+/backend/    @imanish003
+/webapp/     @imanish003
+/shared/     @imanish003
+/.github/    @imanish003
+/.claude/    @imanish003

@@ -24,3 +24,10 @@
 ## Before pushing
 
 `make check && make test`, then `/review` on your diff.
+
+## Code review
+
+- Open a PR; GitHub auto-requests reviewers from `CODEOWNERS`, and
+  `.github/auto_assign.yml` round-robins from the reviewer pool as the team grows.
+- CI (`ci.yml`) and CodeQL must be green before merge.
+- Fill in the PR template; use `/pr-desc` to draft the summary.

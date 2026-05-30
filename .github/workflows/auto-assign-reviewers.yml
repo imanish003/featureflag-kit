@@ -1,0 +1,21 @@
+name: Auto Assign Reviewers
+
+# Round-robins reviewers from .github/auto_assign.yml. Complements CODEOWNERS
+# (which GitHub already auto-requests). No-op until the reviewer pool has people
+# other than the PR author.
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  auto-assign:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: kentaro-m/auto-assign-action@v2.0.0
+        with:
+          configuration-path: .github/auto_assign.yml

@@ -1,0 +1,16 @@
+# Config for kentaro-m/auto-assign-action (.github/workflows/auto-assign-reviewers.yml).
+addReviewers: true
+addAssignees: false
+
+# Reviewer pool — add teammates' GitHub usernames as the team grows.
+# The action never assigns the PR author to their own PR, so with one entry this is a no-op.
+reviewers:
+  - imanish003
+
+# How many reviewers to request (0 = everyone in the pool).
+numberOfReviewers: 1
+
+# Skip PRs whose title/labels contain these.
+skipKeywords:
+  - wip
+  - draft
