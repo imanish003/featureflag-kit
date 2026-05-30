@@ -1,6 +1,8 @@
 /// <reference types="vitest/config" />
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
 
 // When launched through portless (optional dev path), `PORT` is injected and
 // requests arrive over the HTTPS proxy at app.featureflag.localhost. Without
@@ -9,7 +11,12 @@ import react from "@vitejs/plugin-react";
 const portlessPort = process.env.PORT ? Number(process.env.PORT) : undefined;
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
   server: {
     port: portlessPort,
     allowedHosts: [".localhost"],

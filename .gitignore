@@ -11,3 +11,5 @@ __pycache__/
 *.local
 # Claude Code personal overrides (must NOT be shared)
 .claude/settings.local.json
+# Superpowers brainstorm scratch (mockups, session state)
+.superpowers/
