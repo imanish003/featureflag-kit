@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Label by changed area
-        uses: actions/labeler@v5
+        uses: actions/labeler@v6
         with:
           sync-labels: true
       - name: Label by size
