@@ -1,9 +1,24 @@
+import os
+
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.middleware.cors import CORSMiddleware
 
 from app.models import Flag, FlagCreate
 from app.store import FlagStore
 
 app = FastAPI(title="featureflag-kit")
+
+# Cross-origin access for the webapp. Defaults to the local Vite dev origin;
+# set CORS_ORIGINS (comma-separated) to add others, e.g. the portless subdomain
+# https://app.featureflag.localhost. See README "Portless (optional)".
+cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in cors_origins if o.strip()],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 store = FlagStore()
 
 

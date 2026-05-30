@@ -15,6 +15,9 @@ cd webapp && pnpm install && cd ..
 make test
 ```
 
+Prefer named `.localhost` URLs over ports? `make portless` prints an optional
+[portless](https://github.com/vercel-labs/portless) workflow (see README). Not required.
+
 ## 3. Open in Claude Code
 
 Run `claude` at the repo root. Try:

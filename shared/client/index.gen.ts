@@ -2,7 +2,7 @@
 // (In a real project this would be produced from the OpenAPI schema.)
 import type { Flag, FlagCreate } from "../types";
 
-const BASE = "http://localhost:8000";
+const BASE = import.meta.env.VITE_API_BASE ?? "http://localhost:8000";
 
 export async function listFlags(): Promise<Flag[]> {
   const res = await fetch(`${BASE}/flags`);

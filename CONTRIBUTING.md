@@ -6,6 +6,10 @@
 2. `cd backend && uv sync` · `cd webapp && pnpm install`.
 3. `make test` should pass.
 
+`make local` runs the services on fixed ports; `make portless` is an optional
+named-`.localhost` workflow (see README). Portless is never required for `make check`,
+`make test`, or CI.
+
 ## When to use plan mode vs direct execution
 
 - **Direct execution:** single-file, clear scope (e.g. add one validation check).
