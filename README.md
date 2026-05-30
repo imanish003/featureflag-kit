@@ -12,6 +12,7 @@ with a batteries-included `.claude/` setup.
 - `.claude/` — the reusable config layer (CLAUDE.md hierarchy, rules, hooks,
   commands, skills, permissions)
 - `.github/workflows/` — Claude Code PR review in CI
+- `examples/flag-agent/` — opt-in Claude **Agent SDK** demo (read-only flag audit); needs an API key, excluded from `make check`/`test`
 
 See `CONTRIBUTING.md` for how the team works with Claude Code, and `ONBOARDING.md`
 for new-engineer setup.

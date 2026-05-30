@@ -1,0 +1,13 @@
+{
+  "name": "flag-agent-example",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Opt-in Agent SDK demo for featureflag-kit — a read-only flag audit run from code.",
+  "scripts": {
+    "audit": "node --env-file-if-exists=.env index.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-agent-sdk": "latest"
+  }
+}

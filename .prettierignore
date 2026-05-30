@@ -10,3 +10,6 @@ webapp/src/routeTree.gen.ts
 # Lockfiles
 pnpm-lock.yaml
 uv.lock
+
+# Opt-in Agent SDK example (self-contained; not part of make check/test)
+examples/
