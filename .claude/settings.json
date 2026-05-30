@@ -8,6 +8,12 @@
       "Bash(git diff:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",
+      "Read(./build/**)",
+      "Read(./dist/**)"
+    ],
+    "deny": [
+      "Bash(git push:*)",
+      "Bash(rm -rf:*)",
       "Read(./.env)",
       "Read(./.env.local)",
       "Read(./.env.*.local)",
@@ -16,11 +22,8 @@
       "Read(./**/secrets/**)",
       "Read(./**/credentials.json)",
       "Read(./**/*.pem)",
-      "Read(./**/*.key)",
-      "Read(./build/**)",
-      "Read(./dist/**)"
-    ],
-    "deny": ["Bash(git push:*)", "Bash(rm -rf:*)"]
+      "Read(./**/*.key)"
+    ]
   },
   "hooks": {
     "PreToolUse": [
