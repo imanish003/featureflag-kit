@@ -4,6 +4,19 @@ A tiny, self-hostable feature-flag service — and a **reference example of usin
 Claude Code in a team development workflow**. Clone it to bootstrap a new project
 with a batteries-included `.claude/` setup.
 
+## 📚 Part of the Claude Certified Architect – Foundations prep series
+
+> One hands-on project per exam exercise. (Raw Claude **API** where the agentic loop is hand-written; the Agent **SDK** where it isn't.)
+
+| Project | Exercise · Scenario | Focus |
+| --- | --- | --- |
+| [support-agent-kit](https://github.com/imanish003/support-agent-kit) | Ex 1 · Customer Support | Hand-written agentic loop (raw API), structured tool errors, escalation |
+| **featureflag-kit** ← _you are here_ | Ex 2 · Code Gen with Claude Code | CLAUDE.md hierarchy, `.claude/rules`, slash commands, plan mode |
+| [structured-extraction-kit](https://github.com/imanish003/structured-extraction-kit) | Ex 3 · Structured Extraction | `tool_use` + JSON schema, validation-retry, Batch API |
+| [multi-agent-research-kit](https://github.com/imanish003/multi-agent-research-kit) | Ex 4 · Multi-Agent Research | Agent SDK: coordinator + subagents, hooks, `fork_session`, MCP |
+
+*Exam-prep blog post in each repo: [Ex 1](https://github.com/imanish003/support-agent-kit/blob/main/claude-certification-blog-post.md) · [Ex 2](https://github.com/imanish003/featureflag-kit/blob/main/Claude-Certification-blog-post.md) · [Ex 3](https://github.com/imanish003/structured-extraction-kit/blob/main/claude-certification-blog-post.md) · [Ex 4](https://github.com/imanish003/multi-agent-research-kit/blob/main/claude-certification-blog-post.md).*
+
 ## What's inside
 
 - `backend/` — FastAPI flags API (Python + uv)
