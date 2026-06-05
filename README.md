@@ -17,6 +17,8 @@ with a batteries-included `.claude/` setup.
 
 *Exam-prep blog post in each repo: [Ex 1](https://github.com/imanish003/support-agent-kit/blob/main/claude-certification-blog-post.md) · [Ex 2](https://github.com/imanish003/featureflag-kit/blob/main/Claude-Certification-blog-post.md) · [Ex 3](https://github.com/imanish003/structured-extraction-kit/blob/main/claude-certification-blog-post.md) · [Ex 4](https://github.com/imanish003/multi-agent-research-kit/blob/main/claude-certification-blog-post.md).*
 
+*Code-first companion: [**HOW-IT-WORKS.md**](HOW-IT-WORKS.md) — how this project actually runs, narrated from the source instead of the exam rubric.*
+
 ## What's inside
 
 - `backend/` — FastAPI flags API (Python + uv)
