@@ -297,14 +297,27 @@ flowchart TD
 
 [docs/mcp.md](docs/mcp.md) spells out the distinctions: `.mcp.json` (project, shared) vs `~/.claude.json` (user, personal); both connect simultaneously; `mcp__github` approves a *whole server* while `mcp__github__create_issue` approves a *single tool* (the form CI's `allowed_tools` must use, since CI has no interactive prompt).
 
-**CI review** lives in [.github/workflows/](.github/) as `*.yml.disabled` (parked so it doesn't fire in a study repo). The pattern: run the [/review](.claude/commands/review.md) checklist headlessly and emit schema-shaped findings —
+**CI review** lives in [.github/workflows/](.github/) as `*.yml.disabled` (parked so it doesn't fire in a study repo). The pattern is two steps: diff the PR and run the [/review](.claude/commands/review.md) checklist headlessly, then post each finding back as an inline comment.
 
 ```sh
-claude -p "Review the diff... report only correctness/security/convention violations" \
+git diff origin/"$BASE_REF"...HEAD > pr.diff
+claude -p "Review the diff in pr.diff against our CLAUDE.md conventions. Report only
+  correctness, security, and convention violations — skip style nits. On re-runs, report
+  only new or still-unaddressed issues." \
   --output-format json --json-schema .claude/review-schema.json > findings.json
 ```
 
-— validated against [.claude/review-schema.json](.claude/review-schema.json), whose `severity` is an `enum: [info, warning, error]` you can route on. `-p` makes it non-interactive; an independent review instance beats asking the generating session to grade itself.
+The findings are validated against [.claude/review-schema.json](.claude/review-schema.json), whose `severity` is an `enum: [info, warning, error]`. A second step walks them with `jq` and posts one PR comment per finding:
+
+```sh
+jq -c '.findings[]' findings.json | while read -r f; do
+  sev=$(jq -r .severity <<<"$f"); file=$(jq -r .file <<<"$f")
+  line=$(jq -r .line <<<"$f");     issue=$(jq -r .issue <<<"$f")
+  gh pr comment "$PR" --body "**[$sev]** \`$file:$line\` — $issue"   # one inline comment per finding
+done
+```
+
+Three things make this work in CI: **`-p`** runs non-interactively (no hanging on stdin); the **`--json-schema`** contract guarantees `findings.json` has the shape the `jq` step assumes, so the posting loop can't choke on malformed output; and **"report only new issues on re-run"** stops repeated runs (every push re-triggers the workflow) from re-posting the same comments. It's also an *independent* review instance — a fresh `claude -p` carrying none of the generating session's reasoning, which catches more than asking the author session to grade its own code.
 
 ### 2.7 Plan mode vs direct execution — recorded as drills
 
@@ -418,7 +431,16 @@ for await (const message of response) {
 }
 ```
 
-It's excluded from `make check`/`make test` (needs a key + network) and run via its own `pnpm run audit`. It demonstrates that **the same `allowed-tools` discipline the skill enforces declaratively, the SDK enforces via `options.allowedTools`.**
+It's excluded from `make check`/`make test` (needs a key + network) and run via its own `pnpm run audit`. It demonstrates that **the same `allowed-tools` discipline the skill enforces declaratively, the SDK enforces via `options.allowedTools`.** And those three tools aren't arbitrary: `Grep` to find where flag keys are referenced, `Glob` to enumerate files, `Read` to follow a definition — the read-only investigation set you'd reach for to explore an unfamiliar corner of this repo by hand (§3.6).
+
+### 3.6 Exploring this codebase with Claude Code
+
+The read-only toolset the [flag-audit](.claude/skills/flag-audit/SKILL.md) skill and the [flag-agent](examples/flag-agent/index.ts) demo are gated to — `Read`, `Grep`, `Glob` — is also how you'd explore this repo by hand. The reliable shape is **incremental**, not "read everything first":
+
+- **`Grep` for contents, `Glob` for paths.** `Grep` searches file *contents* — find every place a flag `key` is referenced, or who calls `soft_delete`; `Glob` matches file *names* — `**/*.test.tsx`, `backend/**/test_*.py`. Start at an entry point with `Grep`, then **`Read` to follow imports** and trace a flow end to end — a toggle from [FlagToggle.tsx](webapp/src/FlagToggle.tsx) → the generated client → [main.py](backend/app/main.py) → [store.py](backend/app/store.py) (the §3.3 path) — rather than opening every file up front.
+- **`Edit` needs a unique anchor; fall back to `Read` + `Write`.** `Edit` replaces a unique snippet of text. When the anchor isn't unique — easy to hit in the near-identical handlers in [main.py](backend/app/main.py) or repeated `TestClient` blocks — `Edit` can't place the change; `Read` the file and `Write` it back whole instead.
+- **Isolate verbose discovery.** A broad "map every flag reference" sweep emits a lot of tool output. Run it where it won't crowd the main thread: [flag-audit](.claude/skills/flag-audit/SKILL.md) does exactly this with **`context: fork`** — an isolated subagent that returns only its report. A one-off question ("which files touch `deleted_at`?") is a good fit for a forked subagent or the built-in **Explore** agent for the same reason: you keep the *summary*, not the file dumps.
+- **`/compact` and a scratchpad for long sessions.** When a long trace fills the context with tool output, **`/compact`** summarizes the thread while keeping continuity. For specifics a later summary might vaporize — exact paths, the flow you just traced — jot them into a scratchpad note and re-read it; that's the same "persist key facts outside the summary" move the [handoff](.claude/skills/handoff/SKILL.md) skill formalizes.
 
 ---
 
@@ -525,7 +547,7 @@ make test              # uv run pytest -v  (backend)  +  pnpm test --run  (webap
 
 Per-area, if you prefer: `cd backend && uv run uvicorn app.main:app --reload --port 8000` · `cd webapp && pnpm dev`. The optional **portless** path (`make portless`) gives stable `https://app.featureflag.localhost` / `https://api.featureflag.localhost` URLs over HTTPS — fully opt-in; the `:8000` workflow and CI are unaffected.
 
-Inside an interactive `claude` session, the config layer comes alive: `/memory` shows the CLAUDE.md hierarchy + which rules loaded; `/mcp` shows the `github` server connect via `${GITHUB_TOKEN}`; **try to edit [shared/client/index.gen.ts](shared/client/index.gen.ts) and watch the PreToolUse hook block you**; run [`/scaffold-flag`](.claude/commands/scaffold-flag.md) with no argument and watch it ask for the key; invoke the [flag-audit](.claude/skills/flag-audit/SKILL.md) skill and confirm it runs forked + read-only.
+Inside an interactive `claude` session, the config layer comes alive: `/memory` shows the CLAUDE.md hierarchy + which rules loaded; `/mcp` shows the `github` server connect via `${GITHUB_TOKEN}`; **try to edit [shared/client/index.gen.ts](shared/client/index.gen.ts) and watch the PreToolUse hook block you**; run [`/scaffold-flag`](.claude/commands/scaffold-flag.md) with no argument and watch it ask for the key; invoke the [flag-audit](.claude/skills/flag-audit/SKILL.md) skill and confirm it runs forked + read-only. To explore the code itself, §3.6 covers the incremental `Grep`→`Read` pattern, isolating verbose sweeps in a forked subagent, and `/compact`.
 
 The Agent SDK demo runs separately (needs a key):
 
