@@ -16,8 +16,7 @@ A code-first walkthrough of this repo — what the **Claude Code config layer** 
 | --- | --- | --- | --- |
 | **CLAUDE.md hierarchy** | [CLAUDE.md](CLAUDE.md) (project) → [backend/CLAUDE.md](backend/CLAUDE.md) · [webapp/CLAUDE.md](webapp/CLAUDE.md) · [shared/CLAUDE.md](shared/CLAUDE.md) (directory) | Layered standing instructions; root `@import`s [coding-standards.md](.claude/standards/coding-standards.md) | Project tier always; directory tier when you work in that dir |
 | **Path-scoped rules** | [.claude/rules/](.claude/rules/) (13 files) | Conventions that load **only when an open file matches a `paths:` glob** | On glob match (some rules are global — no `paths:`) |
-| **Slash commands** | [.claude/commands/](.claude/commands/) | Reusable prompts: `/scaffold-flag`, `/sync-client`, `/review`, `/new-spec`, … | Invoked on demand |
-| **Skills** | [.claude/skills/](.claude/skills/) | Richer commands w/ frontmatter (`context: fork`, `allowed-tools`) — e.g. [flag-audit](.claude/skills/flag-audit/SKILL.md) | Invoked on demand, can run isolated |
+| **Commands / Skills** | [.claude/commands/](.claude/commands/) · [.claude/skills/](.claude/skills/) | **Merged system** — both create the same slash command; `commands/` is the legacy location. Invocation control via frontmatter: default = user + Claude; `disable-model-invocation: true` = user-only; `user-invocable: false` = Claude-only. Skills add `context: fork`, `allowed-tools`, and can bundle supporting files — e.g. [flag-audit](.claude/skills/flag-audit/SKILL.md). Skills are recommended. | Invoked on demand; skills can run isolated |
 | **Hooks** | [.claude/settings.json](.claude/settings.json) + [.claude/hooks/](.claude/hooks/) | **Deterministic** interception: `PreToolUse` blocks generated-file edits; `PostToolUse` auto-formats + type-checks | Fire automatically on `Edit`/`Write` |
 | **Permissions** | [.claude/settings.json](.claude/settings.json) | `allow` safe commands, `deny` destructive/secret-reading ones | Always |
 | **MCP** | [.mcp.json](.mcp.json) | Project-scoped GitHub server via `${GITHUB_TOKEN}` env expansion | On connect |
@@ -39,7 +38,7 @@ A code-first walkthrough of this repo — what the **Claude Code config layer** 
 - **CLAUDE.md tier** — *user* (`~/.claude/CLAUDE.md`, personal, not in git) → *project* (root `CLAUDE.md`, shared) → *directory* (subdir `CLAUDE.md`). Layered by **location**.
 - **`@import`** — `@path/to/file.md` on its own line pulls another markdown file into a CLAUDE.md (root here imports the standards file). Modular, not a monolith.
 - **Path-scoped rule** — a `.claude/rules/*.md` with `paths:` YAML frontmatter; loads **only** when an open file matches the glob. **Orthogonal to the three tiers** — not a fourth child tier.
-- **Slash command vs skill** — both are reusable prompts; a **skill** adds frontmatter (`context: fork` → isolated subagent, `allowed-tools` → a *hard* tool restriction, `argument-hint` → a *display* hint).
+- **Command / skill** — **merged system**: `commands/*.md` and `skills/<name>/SKILL.md` both create the same slash command (`commands/` is a legacy location). By default user + Claude can both invoke. Invocation control via frontmatter: `disable-model-invocation: true` → user-only; `user-invocable: false` → Claude-only. Skills additionally support `context: fork` (isolated subagent), `allowed-tools` (hard tool restriction), `argument-hint` (display hint), and bundled supporting files. Skills are the recommended approach.
 - **Hook** — a shell command Claude runs on a lifecycle event. **`PreToolUse` can block (exit 2); `PostToolUse` transforms/advises (always exit 0 here).** Deterministic, unlike prompt instructions.
 - **`tool_choice`** — `"auto"` (text or tool) · `"any"` (some tool) · forced `{type:"tool",name:…}` (that tool).
 - **Plan mode vs direct execution** — plan = multi-file/architectural/multiple valid designs; direct = single-file, clear scope.
@@ -171,7 +170,9 @@ The full breakdown (verified against the files):
 
 > **The killer distinction this demonstrates:** when a convention applies to files **spread across many directories** (`*.test.tsx` sitting next to each component, `*.gen.ts` anywhere), a directory `CLAUDE.md` *can't* follow them — it's directory-bound. **A `paths:` glob can.** And the genuinely universal stuff (clean-code, security) is left frontmatter-less so it's always in context. The rules dir is *orthogonal* to the three CLAUDE.md tiers, not a fourth child of them.
 
-### 2.3 Slash commands — reusable, parameterized prompts
+### 2.3 Commands — reusable, parameterized prompts
+
+> **Note:** commands and skills are a merged system. A file in `.claude/commands/` and one in `.claude/skills/<name>/SKILL.md` create the same slash command and behave identically — `commands/` is the legacy single-file location. See §2.4 for the structural difference and invocation-control frontmatter.
 
 [.claude/commands/](.claude/commands/) holds project-scoped prompts (shared via git; the `~/.claude/commands/` equivalent would be personal). Each is a markdown file; YAML frontmatter can declare `description` and `argument-hint`. The codegen-relevant ones:
 
@@ -205,9 +206,14 @@ Keep the GENERATED header comment at the top.
 
 **[/review](.claude/commands/review.md)** is the local twin of the CI reviewer — a categorical checklist (correctness / conventions / tests / no-generated-edits) that's reused headlessly in CI (§2.6). **[/new-spec](.claude/commands/new-spec.md)** is the interview-before-you-build pattern: it tells Claude to interrogate you with the `AskUserQuestionTool` until a spec is complete, *then* write it — the manual cousin of plan mode.
 
-### 2.4 Skills — commands with superpowers (and a hard tool gate)
+### 2.4 Skills — recommended approach, with invocation control and a hard tool gate
 
-Skills live at `.claude/skills/<name>/SKILL.md` and add frontmatter that ordinary commands can't. The load-bearing one for this repo is [flag-audit](.claude/skills/flag-audit/SKILL.md):
+Skills live at `.claude/skills/<name>/SKILL.md`. They are functionally identical to `commands/*.md` files for slash-command purposes, but skills live in their own directory so they can bundle supporting files and scripts — and they support two additional frontmatter properties for invocation control:
+
+- **`disable-model-invocation: true`** — user-only invocation. Use for side-effecting commands like `/commit`, `/deploy`, `/send-slack-message` that should never fire automatically.
+- **`user-invocable: false`** — Claude-only. Use for background knowledge that isn't a meaningful user command.
+
+By default (no frontmatter) both user and Claude can invoke any skill or command. The load-bearing skill for this repo is [flag-audit](.claude/skills/flag-audit/SKILL.md):
 
 ```markdown
 ---

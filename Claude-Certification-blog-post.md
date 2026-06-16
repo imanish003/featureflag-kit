@@ -42,7 +42,7 @@ Skim this in the last 10 minutes. Everything below is expanded later.
 | **MCP errors** | Return `isError` + **`errorCategory`** (transient / validation / business / permission) + **`isRetryable`**. Generic "failed" blocks smart recovery. |
 | **MCP scope** | **Project = `.mcp.json`** (committed, shared) · **User = `~/.claude.json`** (personal). Use **`${ENV_VAR}` expansion** for secrets. Both load **simultaneously**. |
 | **CLAUDE.md** | Tiers: **user → project → directory**. **`@import`** for modularity. **`.claude/rules/`** with `paths:` globs for path-scoped conventions. **`/memory`** shows what's loaded. |
-| **Commands vs Skills** | `.claude/commands/` (project) vs `~/.claude/commands/` (user). Skills add frontmatter: **`context: fork`**, **`allowed-tools`**, **`argument-hint`**. |
+| **Commands vs Skills** | **Merged system** — `commands/*.md` and `skills/<name>/SKILL.md` are identical in behavior; `commands/` is a legacy location. Default: both user + Claude can invoke. Frontmatter control: **`disable-model-invocation: true`** = user-only (for `/commit`, `/deploy`); **`user-invocable: false`** = Claude-only. Skills add **`context: fork`**, **`allowed-tools`**, **`argument-hint`**, and can bundle supporting files. Skills are the recommended approach. |
 | **Plan vs Direct** | **Plan mode** = multi-file / architectural / multiple valid designs. **Direct** = single-file, clear scope. **Explore subagent** isolates verbose discovery. |
 | **CI** | **`-p`/`--print`** = non-interactive. **`--output-format json` + `--json-schema`** = machine-parseable findings. An **independent review instance beats self-review**. |
 | **Batch API** | **50% cheaper, up to 24h, no SLA, no multi-turn tools**, correlate via **`custom_id`**. Good for overnight; **never** for blocking pre-merge checks. |
@@ -283,9 +283,17 @@ flowchart TD
 
 *`.claude/rules/` is **orthogonal** to the three tiers — it's loaded only when an open file matches its `paths:` glob, not a fourth child tier.*
 
-#### 3.2 — Commands vs Skills (and their frontmatter)
+#### 3.2 — Commands and Skills (merged system; frontmatter controls invocation)
 
-**Slash commands** live in **`.claude/commands/` (project, shared via git)** or **`~/.claude/commands/` (personal)**. **Skills** (`.claude/skills/<name>/SKILL.md`) are richer and support frontmatter the exam loves:
+**Commands and skills are the same system.** A file at `.claude/commands/deploy.md` and one at `.claude/skills/deploy/SKILL.md` both create `/deploy` and behave identically — `commands/` is a legacy location, not a different behavior. Both sit at project scope (`.claude/`, shared via git) or personal scope (`~/.claude/`). The real axis is **invocation control**, set via frontmatter independent of which directory the file lives in:
+
+| Old concept | Now expressed as |
+|---|---|
+| User-only ("manual") command | `disable-model-invocation: true` — use for `/commit`, `/deploy`, `/send-slack-message` |
+| Auto-loading / Claude-invokable | default (no frontmatter) — user + Claude can both invoke |
+| Background knowledge only | `user-invocable: false` — Claude-only, not a meaningful user command |
+
+The one real structural difference: `commands/*.md` is a single file; `skills/<name>/SKILL.md` lives in a directory and can bundle supporting files and scripts. **Skills are the recommended approach.** Capability frontmatter the exam tests:
 
 ```yaml
 # .claude/skills/flag-audit/SKILL.md
@@ -313,7 +321,7 @@ If "$ARGUMENTS" is empty, ask for the flag key before doing anything.  <!-- prom
 
 > ⚠️ **Don't conflate these (the exam does test it):** the "ask if empty" behavior is a **prompt-body instruction — probabilistic**. A **deterministic prerequisite gate** (like the exam's "block `process_refund` until `get_customer` verified the customer") needs a **hook**, *not* `argument-hint`. See **Domain 1.5** below.
 
-> 💡 **Skill vs CLAUDE.md:** **skills are on-demand** (invoked for a task), **CLAUDE.md is always-loaded** (universal standards). Use `context: fork` to keep **verbose or exploratory** skill output out of your main session. Make personal variants in `~/.claude/skills/` with a different name so you don't affect teammates.
+> 💡 **Skills/commands vs CLAUDE.md:** **skills and commands are on-demand** (invoked for a task), **CLAUDE.md is always-loaded** (universal standards). Use `context: fork` to keep **verbose or exploratory** skill output out of your main session. Personal variants go in `~/.claude/skills/` or `~/.claude/commands/` — they don't affect teammates.
 
 #### 3.3 — Path-scoped rules (the glob-vs-directory distinction)
 
