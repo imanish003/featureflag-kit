@@ -15,7 +15,8 @@ with a batteries-included `.claude/` setup.
 | [structured-extraction-kit](https://github.com/imanish003/structured-extraction-kit) | Ex 3 · Structured Extraction | `tool_use` + JSON schema, validation-retry, Batch API |
 | [multi-agent-research-kit](https://github.com/imanish003/multi-agent-research-kit) | Ex 4 · Multi-Agent Research | Agent SDK: coordinator + subagents, hooks, `fork_session`, MCP |
 
-*Exam-prep blog post in each repo: [Ex 1](https://github.com/imanish003/support-agent-kit/blob/main/claude-certification-blog-post.md) · [Ex 2](https://github.com/imanish003/featureflag-kit/blob/main/Claude-Certification-blog-post.md) · [Ex 3](https://github.com/imanish003/structured-extraction-kit/blob/main/claude-certification-blog-post.md) · [Ex 4](https://github.com/imanish003/multi-agent-research-kit/blob/main/claude-certification-blog-post.md).*
+> [!TIP]
+> **Exam companion:** [Claude-Certification-blog-post.md](Claude-Certification-blog-post.md) — organized by exam task/rubric. This README is organized by the running system instead.
 
 ---
 
