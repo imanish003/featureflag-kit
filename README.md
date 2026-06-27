@@ -30,45 +30,6 @@ with a batteries-included `.claude/` setup.
 See `CONTRIBUTING.md` for how the team works with Claude Code, and `ONBOARDING.md`
 for new-engineer setup.
 
-## Quickstart
-
-```sh
-cp .env.example .env   # fill in GITHUB_TOKEN
-make local             # run backend + webapp
-make check             # lint/format
-make test              # run all tests
-```
-
-## Portless (optional)
-
-The default workflow above runs the backend on `:8000` and the webapp on `:5173`.
-You can instead use [portless](https://github.com/vercel-labs/portless) to get stable,
-named `.localhost` URLs over HTTPS — no ports to remember.
-
-One-time setup:
-
-```sh
-npm i -g portless
-portless trust         # adds the local CA to your system trust store
-```
-
-Then run each service through portless (see `make portless` for the exact commands):
-
-```sh
-# backend → https://api.featureflag.localhost
-cd backend && CORS_ORIGINS=https://app.featureflag.localhost \
-  portless api.featureflag sh -c 'uv run uvicorn app.main:app --reload --port $PORT'
-
-# webapp → https://app.featureflag.localhost
-cd webapp && VITE_API_BASE=https://api.featureflag.localhost \
-  portless app.featureflag pnpm dev
-```
-
-Open `https://app.featureflag.localhost`. This path is fully opt-in — the `:8000`
-workflow, `make check`, `make test`, and CI are unaffected. `.localhost` auto-resolves
-to 127.0.0.1; Safari users run `portless hosts sync`. Clean up orphaned routes with
-`portless prune`.
-
 ---
 
 ## How it works (code-first walkthrough)
@@ -636,3 +597,42 @@ pnpm install && pnpm run audit                   # node runs index.ts directly (
 ```
 
 **The throughline:** the feature-flag app is a small, realistic, full-stack codebase. What's actually being demonstrated is everything wrapped *around* it — the **CLAUDE.md hierarchy, path-scoped rules, commands, skills, hooks, permissions, MCP, and CI** that turn an ordinary repo into a governed, agent-ready team workflow. Learn the app in an afternoon; the config layer is the part worth studying.
+
+## Quickstart
+
+```sh
+cp .env.example .env   # fill in GITHUB_TOKEN
+make local             # run backend + webapp
+make check             # lint/format
+make test              # run all tests
+```
+
+## Portless (optional)
+
+The default workflow above runs the backend on `:8000` and the webapp on `:5173`.
+You can instead use [portless](https://github.com/vercel-labs/portless) to get stable,
+named `.localhost` URLs over HTTPS — no ports to remember.
+
+One-time setup:
+
+```sh
+npm i -g portless
+portless trust         # adds the local CA to your system trust store
+```
+
+Then run each service through portless (see `make portless` for the exact commands):
+
+```sh
+# backend → https://api.featureflag.localhost
+cd backend && CORS_ORIGINS=https://app.featureflag.localhost \
+  portless api.featureflag sh -c 'uv run uvicorn app.main:app --reload --port $PORT'
+
+# webapp → https://app.featureflag.localhost
+cd webapp && VITE_API_BASE=https://api.featureflag.localhost \
+  portless app.featureflag pnpm dev
+```
+
+Open `https://app.featureflag.localhost`. This path is fully opt-in — the `:8000`
+workflow, `make check`, `make test`, and CI are unaffected. `.localhost` auto-resolves
+to 127.0.0.1; Safari users run `portless hosts sync`. Clean up orphaned routes with
+`portless prune`.
