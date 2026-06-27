@@ -17,19 +17,6 @@ with a batteries-included `.claude/` setup.
 
 *Exam-prep blog post in each repo: [Ex 1](https://github.com/imanish003/support-agent-kit/blob/main/claude-certification-blog-post.md) · [Ex 2](https://github.com/imanish003/featureflag-kit/blob/main/Claude-Certification-blog-post.md) · [Ex 3](https://github.com/imanish003/structured-extraction-kit/blob/main/claude-certification-blog-post.md) · [Ex 4](https://github.com/imanish003/multi-agent-research-kit/blob/main/claude-certification-blog-post.md).*
 
-## What's inside
-
-- `backend/` — FastAPI flags API (Python + uv)
-- `webapp/` — React flags UI (TypeScript + Vite + pnpm)
-- `shared/` — shared types + a generated client stub
-- `.claude/` — the reusable config layer (CLAUDE.md hierarchy, rules, hooks,
-  commands, skills, permissions)
-- `.github/workflows/` — Claude Code PR review in CI
-- `examples/flag-agent/` — opt-in Claude **Agent SDK** demo (read-only flag audit); needs an API key, excluded from `make check`/`test`
-
-See `CONTRIBUTING.md` for how the team works with Claude Code, and `ONBOARDING.md`
-for new-engineer setup.
-
 ---
 
 ## How it works (code-first walkthrough)
@@ -636,3 +623,16 @@ Open `https://app.featureflag.localhost`. This path is fully opt-in — the `:80
 workflow, `make check`, `make test`, and CI are unaffected. `.localhost` auto-resolves
 to 127.0.0.1; Safari users run `portless hosts sync`. Clean up orphaned routes with
 `portless prune`.
+
+## What's inside
+
+- `backend/` — FastAPI flags API (Python + uv)
+- `webapp/` — React flags UI (TypeScript + Vite + pnpm)
+- `shared/` — shared types + a generated client stub
+- `.claude/` — the reusable config layer (CLAUDE.md hierarchy, rules, hooks,
+  commands, skills, permissions)
+- `.github/workflows/` — Claude Code PR review in CI
+- `examples/flag-agent/` — opt-in Claude **Agent SDK** demo (read-only flag audit); needs an API key, excluded from `make check`/`test`
+
+See `CONTRIBUTING.md` for how the team works with Claude Code, and `ONBOARDING.md`
+for new-engineer setup.
